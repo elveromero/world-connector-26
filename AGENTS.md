@@ -28,3 +28,10 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Application architecture
+- Keep account identity in the single root AuthProvider and private conversation pages under the authenticated layout; server endpoints independently verify ownership because page guards do not protect data.
+- Persist compatible UI message parts per route-derived thread ID; send the complete ordered history to the model and save completed assistant messages once because context and separation must survive reloads.
+- Use the Gateway Responses stream and native web-search tool on the server; adapt events to typed newline-delimited UI events because tokens, tool states and actual citations must be visible without exposing credentials.
+- Keep institutional content and assistant policy separate from transport. A future RAG adapter must retrieve authorized documents and provide citation metadata before any internally verified answer; no corpus is currently loaded.
+- Keep colors, type and reusable layouts in global semantic design tokens; AI Elements owns chat primitives while local CSS supplies the institutional visual system.

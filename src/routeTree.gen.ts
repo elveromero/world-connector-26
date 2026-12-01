@@ -10,33 +10,162 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as ConfiabilidadRouteImport } from './routes/confiabilidad'
+import { Route as ContactoRouteImport } from './routes/contacto'
+import { Route as EspecializacionRouteImport } from './routes/especializacion'
+import { Route as InicioRouteImport } from './routes/inicio'
+import { Route as MetodologiaRouteImport } from './routes/metodologia'
+import { Route as ApiConsultRouteImport } from './routes/api.consult'
+import { Route as AuthResetRouteImport } from './routes/auth_.reset'
+import { Route as AuthenticatedConsultaThreadIdRouteImport } from './routes/_authenticated/consulta.$threadId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ConfiabilidadRoute = ConfiabilidadRouteImport.update({
+  id: '/confiabilidad',
+  path: '/confiabilidad',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ContactoRoute = ContactoRouteImport.update({
+  id: '/contacto',
+  path: '/contacto',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EspecializacionRoute = EspecializacionRouteImport.update({
+  id: '/especializacion',
+  path: '/especializacion',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InicioRoute = InicioRouteImport.update({
+  id: '/inicio',
+  path: '/inicio',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MetodologiaRoute = MetodologiaRouteImport.update({
+  id: '/metodologia',
+  path: '/metodologia',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiConsultRoute = ApiConsultRouteImport.update({
+  id: '/api/consult',
+  path: '/api/consult',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthResetRoute = AuthResetRouteImport.update({
+  id: '/auth_/reset',
+  path: '/auth/reset',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedConsultaThreadIdRoute =
+  AuthenticatedConsultaThreadIdRouteImport.update({
+    id: '/consulta/$threadId',
+    path: '/consulta/$threadId',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
+  '/confiabilidad': typeof ConfiabilidadRoute
+  '/contacto': typeof ContactoRoute
+  '/especializacion': typeof EspecializacionRoute
+  '/inicio': typeof InicioRoute
+  '/metodologia': typeof MetodologiaRoute
+  '/api/consult': typeof ApiConsultRoute
+  '/auth/reset': typeof AuthResetRoute
+  '/consulta/$threadId': typeof AuthenticatedConsultaThreadIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
+  '/confiabilidad': typeof ConfiabilidadRoute
+  '/contacto': typeof ContactoRoute
+  '/especializacion': typeof EspecializacionRoute
+  '/inicio': typeof InicioRoute
+  '/metodologia': typeof MetodologiaRoute
+  '/api/consult': typeof ApiConsultRoute
+  '/auth/reset': typeof AuthResetRoute
+  '/consulta/$threadId': typeof AuthenticatedConsultaThreadIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/auth': typeof AuthRoute
+  '/confiabilidad': typeof ConfiabilidadRoute
+  '/contacto': typeof ContactoRoute
+  '/especializacion': typeof EspecializacionRoute
+  '/inicio': typeof InicioRoute
+  '/metodologia': typeof MetodologiaRoute
+  '/api/consult': typeof ApiConsultRoute
+  '/auth_/reset': typeof AuthResetRoute
+  '/_authenticated/consulta/$threadId': typeof AuthenticatedConsultaThreadIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/auth'
+    | '/confiabilidad'
+    | '/contacto'
+    | '/especializacion'
+    | '/inicio'
+    | '/metodologia'
+    | '/api/consult'
+    | '/auth/reset'
+    | '/consulta/$threadId'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/auth'
+    | '/confiabilidad'
+    | '/contacto'
+    | '/especializacion'
+    | '/inicio'
+    | '/metodologia'
+    | '/api/consult'
+    | '/auth/reset'
+    | '/consulta/$threadId'
+  id:
+    | '__root__'
+    | '/'
+    | '/_authenticated'
+    | '/auth'
+    | '/confiabilidad'
+    | '/contacto'
+    | '/especializacion'
+    | '/inicio'
+    | '/metodologia'
+    | '/api/consult'
+    | '/auth_/reset'
+    | '/_authenticated/consulta/$threadId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  AuthRoute: typeof AuthRoute
+  ConfiabilidadRoute: typeof ConfiabilidadRoute
+  ContactoRoute: typeof ContactoRoute
+  EspecializacionRoute: typeof EspecializacionRoute
+  InicioRoute: typeof InicioRoute
+  MetodologiaRoute: typeof MetodologiaRoute
+  ApiConsultRoute: typeof ApiConsultRoute
+  AuthResetRoute: typeof AuthResetRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +177,101 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/confiabilidad': {
+      id: '/confiabilidad'
+      path: '/confiabilidad'
+      fullPath: '/confiabilidad'
+      preLoaderRoute: typeof ConfiabilidadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/contacto': {
+      id: '/contacto'
+      path: '/contacto'
+      fullPath: '/contacto'
+      preLoaderRoute: typeof ContactoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/especializacion': {
+      id: '/especializacion'
+      path: '/especializacion'
+      fullPath: '/especializacion'
+      preLoaderRoute: typeof EspecializacionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/inicio': {
+      id: '/inicio'
+      path: '/inicio'
+      fullPath: '/inicio'
+      preLoaderRoute: typeof InicioRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/metodologia': {
+      id: '/metodologia'
+      path: '/metodologia'
+      fullPath: '/metodologia'
+      preLoaderRoute: typeof MetodologiaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/consult': {
+      id: '/api/consult'
+      path: '/api/consult'
+      fullPath: '/api/consult'
+      preLoaderRoute: typeof ApiConsultRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth_/reset': {
+      id: '/auth_/reset'
+      path: '/auth/reset'
+      fullPath: '/auth/reset'
+      preLoaderRoute: typeof AuthResetRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/consulta/$threadId': {
+      id: '/_authenticated/consulta/$threadId'
+      path: '/consulta/$threadId'
+      fullPath: '/consulta/$threadId'
+      preLoaderRoute: typeof AuthenticatedConsultaThreadIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
+interface AuthenticatedRouteRouteChildren {
+  AuthenticatedConsultaThreadIdRoute: typeof AuthenticatedConsultaThreadIdRoute
+}
+
+const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedConsultaThreadIdRoute: AuthenticatedConsultaThreadIdRoute,
+}
+
+const AuthenticatedRouteRouteWithChildren =
+  AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  AuthRoute: AuthRoute,
+  ConfiabilidadRoute: ConfiabilidadRoute,
+  ContactoRoute: ContactoRoute,
+  EspecializacionRoute: EspecializacionRoute,
+  InicioRoute: InicioRoute,
+  MetodologiaRoute: MetodologiaRoute,
+  ApiConsultRoute: ApiConsultRoute,
+  AuthResetRoute: AuthResetRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
