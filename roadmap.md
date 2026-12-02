@@ -8,4 +8,5 @@
 - [x] Páginas verificadas en móvil y ordenador, pruebas de reglas aprobadas, acceso anónimo denegado y revisión de seguridad sin incidencias.
 - [ ] Comprobar dos conversaciones guardadas, recuperación y PDF con cuenta real: falta sesión autorizada; cuenta temporal rechazada.
 - [ ] Incorporar corpus institucional RAG: faltan documentos institucionales autorizados.
-- [ ] Entrega de solicitudes por correo: falta dirección institucional de destino; las solicitudes ya se guardan.
+- [x] Destino de solicitudes confirmado: notifications@worldconnector.com.
+- [ ] Entrega de solicitudes por correo: falta configurar y verificar el dominio remitente; las solicitudes ya se guardan.

@@ -1,4 +1,5 @@
 export const institution = "WORLD CONNECTOR";
+export const contactRecipient = "notifications@worldconnector.com";
 export const categories = [
   {
     name: "Procesos de paz",
