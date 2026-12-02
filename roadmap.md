@@ -1,4 +1,6 @@
 # Plataforma de asesoría política y construcción de paz
+- [ ] Conectar el chat con el SDK oficial de OpenRouter, catálogo actualizado y selector gratuito con ERNIE; validar precios cero en el servidor, sin alternativas de pago.
+- [ ] Comprobar respuestas, errores y conservación del historial; explicar prueba de conexión y limitaciones de búsqueda.
 - [x] Identidad WORLD CONNECTOR y páginas de inicio, especialización, metodología, confiabilidad y contacto.
 - [x] Cuentas privadas, acceso y recuperación de contraseña; proveedores habilitados.
 - [x] Conversaciones separadas con URL propia e historial privado en Lovable Cloud.

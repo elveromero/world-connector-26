@@ -32,7 +32,7 @@ use the editor.
 ## Application architecture
 - Keep account identity in the single root AuthProvider and private conversation pages under the authenticated layout; server endpoints independently verify ownership because page guards do not protect data.
 - Persist compatible UI message parts per route-derived thread ID; send the complete ordered history to the model and save completed assistant messages once because context and separation must survive reloads.
-- Use the Gateway Responses stream and native web-search tool on the server; adapt events to typed newline-delimited UI events because tokens, tool states and actual citations must be visible without exposing credentials.
+- Use the official OpenRouter SDK only server-side and adapt text streams to the existing typed NDJSON contract; revalidate the live free catalog before every inference and disable paid routing and retries to prevent hidden costs. Preserve historic citations, but do not fabricate web-search results on the text-only connection.
 - Keep institutional content and assistant policy separate from transport. A future RAG adapter must retrieve authorized documents and provide citation metadata before any internally verified answer; no corpus is currently loaded.
 - Keep colors, type and reusable layouts in global semantic design tokens; AI Elements owns chat primitives while local CSS supplies the institutional visual system.
 - Exclude integration-managed and model-generated declarations from application lint formatting rules because these files cannot be manually rewritten; keep all authored application code covered.

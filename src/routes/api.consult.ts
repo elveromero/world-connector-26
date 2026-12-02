@@ -5,18 +5,18 @@ import { assistantPolicy } from "@/lib/assistant-policy";
 import {
   messageSchema,
   messageText,
-  verifiedCitation,
   ownedBy,
   type ConsultationMessage,
 } from "@/lib/chat-contract";
 import type { Database } from "@/integrations/supabase/types";
+import { freeChatRequest, openRouterFailure } from "@/lib/free-models";
 
 export const Route = createFileRoute("/api/consult")({
   server: {
     handlers: {
       POST: async ({ request }) => {
         const input = z
-          .object({ threadId: z.uuid(), text: z.string().trim().min(1).max(20000) })
+          .object({ threadId: z.uuid(), text: z.string().trim().min(1).max(20000), model: z.string().min(1).max(200) })
           .safeParse(await request.json().catch(() => null));
         if (!input.success) return Response.json({ error: "Consulta no válida." }, { status: 400 });
         const url = process.env["SUPABASE_URL"];
@@ -47,6 +47,17 @@ export const Route = createFileRoute("/api/consult")({
           .single();
         if (threadError || !thread || !ownedBy(thread, userId))
           return Response.json({ error: "Conversación no disponible." }, { status: 404 });
+        const apiKey = process.env["OPENROUTER_API_KEY"];
+        if (!apiKey) return Response.json({ error: "El titular debe configurar el secreto OPENROUTER_API_KEY para conectar el chat." }, { status: 503 });
+        const { currentFreeModels, privateOpenRouter, providerStatus } = await import("@/lib/openrouter.server");
+        try {
+          const models = await currentFreeModels();
+          if (!models.some((model) => model.id === input.data.model)) {
+            return Response.json({ error: "El modelo seleccionado ya no cumple las condiciones gratuitas o no está disponible. Actualiza el catálogo y elige una variante :free con ambos precios en cero." }, { status: 400 });
+          }
+        } catch {
+          return Response.json({ error: "No se pudo verificar el catálogo de OpenRouter. La consulta no se envió; vuelve a intentarlo." }, { status: 503 });
+        }
         const userMessage: ConsultationMessage = {
           id: crypto.randomUUID(),
           role: "user",
@@ -100,120 +111,52 @@ export const Route = createFileRoute("/api/consult")({
             };
             let text = "";
             let complete = false;
-            const sources: ConsultationMessage["parts"] = [];
-            let searchState: "input-available" | "output-available" | "output-error" | undefined;
-            const { streamResponse, GatewayError } = await import("@lovable.dev/ai-gateway");
+            let failureMessage = "";
             try {
-              const result = await streamResponse(
-                {
-                  model: "openai/gpt-6-astra",
-                  instructions: assistantPolicy,
-                  reasoning: { effort: "low" },
-                  tools: [{ type: "web_search" }],
-                  input: history.map((m) =>
-                    m.role === "user"
-                      ? { role: "user" as const, content: messageText(m) }
-                      : {
-                          role: "assistant" as const,
-                          content: [
-                            { type: "output_text" as const, text: messageText(m), annotations: [] },
-                          ],
-                        },
-                  ),
-                },
+              const result = await privateOpenRouter(apiKey).chat.send(
+                { chatRequest: freeChatRequest(input.data.model, [
+                  { role: "system", content: assistantPolicy + "\nEn esta conexión no tienes herramientas de búsqueda web ni acceso a documentos internos. No afirmes haber buscado o verificado fuentes; no generes citas ni enlaces supuestos. Identifica el análisis como orientación general no contrastada cuando corresponda." },
+                  ...history.map((m) => ({ role: m.role, content: messageText(m) })),
+                ]) },
                 { signal: request.signal },
               );
               for await (const event of result) {
-                if (event.type === "response.output_text.delta") {
-                  text += event.delta;
-                  send({ type: "delta", text: event.delta });
+                if (event.error) {
+                  failureMessage = openRouterFailure(event.error.code);
+                  throw new Error("Provider stream failed");
                 }
-                if (event.type === "response.refusal.delta") {
-                  text += event.delta;
-                  send({ type: "delta", text: event.delta });
+                const choice = event.choices.find((choice) => choice.index === 0);
+                if (choice?.delta.content) {
+                  text += choice.delta.content;
+                  send({ type: "delta", text: choice.delta.content });
                 }
-                if (
-                  event.type === "response.web_search_call.in_progress" ||
-                  event.type === "response.web_search_call.searching"
-                ) {
-                  searchState = "input-available";
-                  send({ type: "tool", state: searchState });
+                if (choice?.finishReason === "stop") complete = true;
+                else if (choice?.finishReason) {
+                  failureMessage = choice.finishReason === "length"
+                    ? "El modelo alcanzó su límite de respuesta. El texto parcial no se guardó; reduce la extensión de la consulta."
+                    : "El modelo no pudo completar esta respuesta. El texto parcial no se guardó.";
+                  throw new Error("Incomplete provider response");
                 }
-                if (event.type === "response.web_search_call.completed") {
-                  searchState = "output-available";
-                  send({ type: "tool", state: searchState });
-                }
-                if (
-                  event.type === "response.output_text.annotation.added" &&
-                  event.annotation?.type === "url_citation" &&
-                  verifiedCitation(event.annotation.url)
-                ) {
-                  const annotation = event.annotation;
-                  if (!sources.some((s) => s.type === "source-url" && s.url === annotation.url)) {
-                    const source = {
-                      type: "source-url" as const,
-                      sourceId: crypto.randomUUID(),
-                      url: annotation.url,
-                      title: annotation.title,
-                    };
-                    sources.push(source);
-                    send({ type: "source", source });
-                  }
-                }
-                if (event.type === "response.completed") complete = true;
-                if (event.type === "response.incomplete")
-                  throw new Error("La respuesta no se completó.");
               }
-              if (!complete || !text) throw new Error("No se recibió un análisis completo.");
+              if (!complete || !text.trim() || request.signal.aborted) throw new Error("Incomplete response");
               const assistant: ConsultationMessage = {
                 id: crypto.randomUUID(),
                 role: "assistant",
                 parts: [
-                  ...(searchState
-                    ? [
-                        {
-                          type: "dynamic-tool" as const,
-                          toolName: "Consulta de fuentes",
-                          toolCallId: crypto.randomUUID(),
-                          state: searchState,
-                          input: input.data.text,
-                          output: `${sources.length} fuentes citadas.`,
-                        },
-                      ]
-                    : []),
                   { type: "text", text },
-                  ...sources,
                 ],
               };
               const persisted = await db
                 .from("consultation_messages")
                 .insert({ thread_id: thread.id, user_id: userId, ui_message: assistant });
-              if (persisted.error)
-                throw new Error(
-                  "El análisis se generó pero no pudo guardarse. Copia el resultado antes de salir.",
-                );
+              if (persisted.error) {
+                failureMessage = "El análisis se generó pero no pudo guardarse. Copia el resultado antes de salir.";
+                throw new Error("Persistence failed");
+              }
               send({ type: "done" });
             } catch (error) {
-              if (error instanceof GatewayError)
-                console.error("consultation_gateway", {
-                  code: error.code,
-                  ids: error.ids,
-                  outcome: error.outcome,
-                });
-              else
-                console.error(
-                  "consultation_failure",
-                  error instanceof Error ? error.message : "Unknown failure",
-                );
-              const message =
-                error instanceof GatewayError && error.httpStatus === 402
-                  ? "Los créditos de IA disponibles se han agotado. El titular debe añadir créditos para continuar."
-                  : error instanceof GatewayError
-                    ? "No se pudo completar el análisis. Conservamos tu consulta; no se repetirá automáticamente."
-                    : error instanceof Error
-                      ? error.message
-                      : "No fue posible completar el análisis.";
-              send({ type: "error", message });
+              // Never log SDK error objects, request headers, bodies or credential details.
+              send({ type: "error", message: failureMessage || openRouterFailure(providerStatus(error)) });
             } finally {
               try {
                 controller.close();
