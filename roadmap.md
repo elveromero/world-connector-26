@@ -1,9 +1,11 @@
 # Plataforma de asesoría política y construcción de paz
-- [ ] Identidad institucional y páginas de inicio, especialización, metodología, confiabilidad y contacto.
-- [ ] Cuentas privadas, acceso y recuperación de contraseña.
-- [ ] Conversaciones separadas con URL propia e historial privado en Lovable Cloud.
-- [ ] Asistente real con respuestas progresivas, fuentes y límites de verificación.
-- [ ] Copia de respuestas y descarga PDF.
-- [ ] Preparación documental para RAG sin presentar conocimiento general como verificado.
-- [ ] Verificación funcional, móvil y aislamiento de datos.
-- [x] Nombre institucional: WORLD CONNECTOR.
+- [x] Identidad WORLD CONNECTOR y páginas de inicio, especialización, metodología, confiabilidad y contacto.
+- [x] Cuentas privadas, acceso y recuperación de contraseña; proveedores habilitados.
+- [x] Conversaciones separadas con URL propia e historial privado en Lovable Cloud.
+- [x] Asistente real con respuestas progresivas, búsqueda externa, citas y límites explícitos; inferencia con fuente ONU comprobada.
+- [x] Copia de respuestas y descarga PDF implementadas.
+- [x] Separación de política y transporte para futura recuperación documental; no se presenta conocimiento general como verificado.
+- [x] Páginas verificadas en móvil y ordenador, pruebas de reglas aprobadas, acceso anónimo denegado y revisión de seguridad sin incidencias.
+- [ ] Comprobar dos conversaciones guardadas, recuperación y PDF con cuenta real: falta sesión autorizada; cuenta temporal rechazada.
+- [ ] Incorporar corpus institucional RAG: faltan documentos institucionales autorizados.
+- [ ] Entrega de solicitudes por correo: falta dirección institucional de destino; las solicitudes ya se guardan.

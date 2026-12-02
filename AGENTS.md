@@ -35,3 +35,4 @@ use the editor.
 - Use the Gateway Responses stream and native web-search tool on the server; adapt events to typed newline-delimited UI events because tokens, tool states and actual citations must be visible without exposing credentials.
 - Keep institutional content and assistant policy separate from transport. A future RAG adapter must retrieve authorized documents and provide citation metadata before any internally verified answer; no corpus is currently loaded.
 - Keep colors, type and reusable layouts in global semantic design tokens; AI Elements owns chat primitives while local CSS supplies the institutional visual system.
+- Exclude integration-managed and model-generated declarations from application lint formatting rules because these files cannot be manually rewritten; keep all authored application code covered.

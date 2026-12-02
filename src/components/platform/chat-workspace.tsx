@@ -65,7 +65,7 @@ export function ChatWorkspace({
   const textarea = useRef<HTMLTextAreaElement | null>(null);
   const abort = useRef<AbortController | null>(null);
   useEffect(() => {
-    textarea.current?.focus();
+    textarea.current?.focus({ preventScroll: true });
     return () => {
       /* Leaving the page does not automatically repeat or abort inference. */
     };
@@ -95,7 +95,7 @@ export function ChatWorkspace({
     setError("");
     setInput("");
     setStatus("submitted");
-    textarea.current?.focus();
+    textarea.current?.focus({ preventScroll: true });
     const assistantId = crypto.randomUUID();
     const question: ConsultationMessage = {
       id: crypto.randomUUID(),
@@ -106,14 +106,14 @@ export function ChatWorkspace({
     const controller = new AbortController();
     abort.current = controller;
     let textBuffer = "";
-    let assistant: ConsultationMessage = { id: assistantId, role: "assistant", parts: [] };
-    let hasAssistant = false;
+    const assistant: ConsultationMessage = { id: assistantId, role: "assistant", parts: [] };
     const update = () => {
       const value = { ...assistant, parts: [...assistant.parts] };
       setMessages((prev) =>
-        hasAssistant ? prev.map((m) => (m.id === assistantId ? value : m)) : [...prev, value],
+        prev.some((m) => m.id === assistantId)
+          ? prev.map((m) => (m.id === assistantId ? value : m))
+          : [...prev, value],
       );
-      hasAssistant = true;
     };
     try {
       const { data } = await supabase.auth.getSession();
@@ -196,7 +196,7 @@ export function ChatWorkspace({
       }
     } finally {
       abort.current = null;
-      textarea.current?.focus();
+      textarea.current?.focus({ preventScroll: true });
     }
   }
   const sendDraft = useEffectEvent((text: string) => {
@@ -215,8 +215,10 @@ export function ChatWorkspace({
     if (draft) {
       sessionStorage.removeItem(`draft-${threadId}`);
       sendDraft(draft);
-      textarea.current?.focus();
+      textarea.current?.focus({ preventScroll: true });
     }
+    // Effect events read the current sender without resending on status changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [threadId]);
   async function download(message: ConsultationMessage) {
     const { jsPDF } = await import("jspdf");
@@ -302,7 +304,7 @@ export function ChatWorkspace({
                     className="topic-button"
                     onClick={() => {
                       setInput(c.question);
-                      textarea.current?.focus();
+                      textarea.current?.focus({ preventScroll: true });
                     }}
                   >
                     <div className="flex gap-3 items-center min-w-0">
