@@ -1,7 +1,7 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ArrowUp,
   ArrowUpRight,
@@ -38,6 +38,8 @@ import { Shimmer } from "@/components/ai-elements/shimmer";
 import { Tool, ToolHeader, ToolContent } from "@/components/ai-elements/tool";
 import { useAccount } from "./auth-provider";
 import { newThread } from "@/lib/consultations.functions";
+import { listFreeModels } from "@/lib/free-models.functions";
+import { preferredModel } from "@/lib/free-models";
 import { categories } from "@/lib/institution";
 import { messageText, streamEventSchema, type ConsultationMessage } from "@/lib/chat-contract";
 import { supabase } from "@/integrations/supabase/client";
@@ -62,6 +64,18 @@ export function ChatWorkspace({
   const [error, setError] = useState("");
   const [expanded, setExpanded] = useState(false);
   const [copied, setCopied] = useState("");
+  const fetchModels = useServerFn(listFreeModels);
+  const catalog = useQuery({ queryKey: ["free-models"], queryFn: () => fetchModels(), staleTime: 300_000 });
+  const freeModels = catalog.data?.models ?? [];
+  const [model, setModel] = useState(preferredModel);
+  useEffect(() => {
+    const saved = localStorage.getItem("free-model");
+    if (saved) setModel(saved);
+  }, []);
+  const chosenModel = freeModels.some((m) => m.id === model) ? model : (freeModels[0]?.id ?? "");
+  const catalogError = catalog.isError
+    ? "No se pudo consultar el catálogo de modelos gratuitos. Revisa tu conexión."
+    : (catalog.data?.error ?? "");
   const textarea = useRef<HTMLTextAreaElement | null>(null);
   const abort = useRef<AbortController | null>(null);
   useEffect(() => {
@@ -73,6 +87,10 @@ export function ChatWorkspace({
   const busy = status === "submitted" || status === "streaming";
   async function send(text: string) {
     if (!text.trim() || busy) return;
+    if (user && !chosenModel) {
+      setError(catalogError || "No hay modelos gratuitos disponibles ahora. Inténtalo más tarde.");
+      return;
+    }
     if (!user) {
       sessionStorage.setItem("pending-consultation", text);
       await navigate({ to: "/auth" });
@@ -124,7 +142,7 @@ export function ChatWorkspace({
           "Content-Type": "application/json",
           Authorization: `Bearer ${data.session.access_token}`,
         },
-        body: JSON.stringify({ threadId: active, text }),
+        body: JSON.stringify({ threadId: active, text, model: chosenModel }),
         signal: controller.signal,
       });
       if (!response.ok) {
@@ -462,6 +480,24 @@ export function ChatWorkspace({
               <ShieldCheck size={13} />
               <span>Asesor especializado en paz</span>
             </div>
+            <select
+              aria-label="Modelo gratuito"
+              className="max-w-[12rem] truncate border border-border bg-background px-2 py-1 text-[11px] text-foreground"
+              value={chosenModel}
+              disabled={busy || catalog.isPending || freeModels.length === 0}
+              onChange={(e) => {
+                setModel(e.target.value);
+                localStorage.setItem("free-model", e.target.value);
+              }}
+            >
+              {catalog.isPending && <option value="">Cargando modelos…</option>}
+              {!catalog.isPending && freeModels.length === 0 && <option value="">Sin modelos gratuitos</option>}
+              {freeModels.map((m) => (
+                <option key={m.id} value={m.id}>
+                  {m.name}
+                </option>
+              ))}
+            </select>
             <PromptInputSubmit
               status={status}
               disabled={!busy && !input.trim()}
