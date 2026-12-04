@@ -386,8 +386,8 @@
     padding: 11px 8px 0;
   }
   .transcript {
-    min-height: 320px;
-    max-height: 58dvh;
+    /* A definite height lets the inner scroller scroll instead of being clipped. */
+    height: max(320px, 62dvh);
   }
   .transcript-message {
     max-width: 820px;
@@ -578,7 +578,7 @@
     font-size: 28px;
   }
   .transcript {
-    max-height: 58dvh;
+    height: max(300px, 60dvh);
   }
   .auth-panel {
     padding: 25px;
