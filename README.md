@@ -26,9 +26,9 @@ npm run dev
 ```
 # Lista de decisiones de uso responsable aplicada a tu asistente.
 
-## Dato privado.
-## Respuesta sesgada;
-## Recomendación de alto impacto.
+**Dato privado**
+**Respuesta sesgada**
+**Recomendación de alto impacto**
 
 
 # PROMPT
