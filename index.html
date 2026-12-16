@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Maqueta UX - Asistente IA | World Connector 26</title>
+  <style>
+    :root {
+      --bg-app: #0f172a;
+      --bg-panel: #1e293b;
+      --bg-card: #334155;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0284c7;
+      --border: #475569;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --error: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      line-height: 1.5;
+      padding: 2rem 1rem;
+      display: flex;
+      justify-content: center;
+    }
+
+    .container {
+      max-width: 1100px;
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 1.5rem;
+    }
+
+    @media (max-width: 850px) {
+      .container {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Encabezado y Navegación de Estados (CSS puro) */
+    header {
+      grid-column: 1 / -1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .repo-links a {
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 0.85rem;
+      margin-left: 1rem;
+    }
+
+    .repo-links a:hover {
+      text-decoration: underline;
+    }
+
+    /* Controladores de Pestañas ocultos */
+    input[type="radio"] {
+      display: none;
+    }
+
+    .state-tabs {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .state-tabs label {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      padding: 0.5rem 1rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+
+    .state-tabs label:hover {
+      border-color: var(--accent);
+    }
+
+    /* Lógica de visualización de estados */
+    #tab-vacio:checked ~ .main-chat .state-tabs label[for="tab-vacio"],
+    #tab-cargando:checked ~ .main-chat .state-tabs label[for="tab-cargando"],
+    #tab-respuesta:checked ~ .main-chat .state-tabs label[for="tab-respuesta"],
+    #tab-error:checked ~ .main-chat .state-tabs label[for="tab-error"] {
+      background: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent);
+    }
+
+    .view-panel {
+      display: none;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      min-height: 460px;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+
+    #tab-vacio:checked ~ .main-chat #view-vacio,
+    #tab-cargando:checked ~ .main-chat #view-cargando,
+    #tab-respuesta:checked ~ .main-chat #view-respuesta,
+    #tab-error:checked ~ .main-chat #view-error {
+      display: flex;
+    }
+
+    /* Aviso de límites siempre visible */
+    .limits-banner {
+      background: rgba(245, 158, 11, 0.15);
+      border-bottom: 1px solid rgba(245, 158, 11, 0.4);
+      color: #fcd34d;
+      padding: 0.65rem 1rem;
+      font-size: 0.8rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    /* Contenido del Chat */
+    .chat-body {
+      padding: 1.5rem;
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .empty-state {
+      text-align: center;
+      margin: auto;
+      max-width: 400px;
+    }
+
+    .suggestions {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      margin-top: 1rem;
+    }
+
+    .suggestion-pill {
+      background: var(--bg-card);
+      padding: 0.6rem 1rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      border: 1px solid var(--border);
+      text-align: left;
+    }
+
+    /* Burbujas de mensajes */
+    .msg {
+      max-width: 85%;
+      padding: 0.9rem 1.1rem;
+      border-radius: 10px;
+      font-size: 0.92rem;
+    }
+
+    .msg-user {
+      background: var(--accent);
+      color: #0f172a;
+      align-self: flex-end;
+      font-weight: 500;
+    }
+
+    .msg-ai {
+      background: var(--bg-card);
+      align-self: flex-start;
+      border: 1px solid var(--border);
+    }
+
+    .source-tag {
+      display: inline-block;
+      margin-top: 0.6rem;
+      padding: 0.25rem 0.6rem;
+      background: rgba(56, 189, 248, 0.15);
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      border-radius: 4px;
+      font-size: 0.75rem;
+    }
+
+    /* Estado Cargando (Skeleton / Pulse) */
+    .loader-box {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .dot-pulse {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      animation: pulse 1.2s infinite ease-in-out;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 0.3; transform: scale(0.8); }
+      50% { opacity: 1; transform: scale(1.2); }
+    }
+
+    /* Estado Error Honesto */
+    .msg-error {
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid var(--error);
+      color: #fca5a5;
+    }
+
+    /* Barra inferior y Salida a Humano */
+    .chat-footer {
+      padding: 1rem;
+      background: rgba(15, 23, 42, 0.6);
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .input-mock {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .input-mock input {
+      flex-grow: 1;
+      background: var(--bg-app);
+      border: 1px solid var(--border);
+      padding: 0.6rem 1rem;
+      border-radius: 6px;
+      color: var(--text-main);
+    }
+
+    .btn-send {
+      background: var(--accent);
+      color: #0f172a;
+      border: none;
+      padding: 0 1.2rem;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+
+    .human-handoff {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .btn-human {
+      color: var(--text-main);
+      background: transparent;
+      border: 1px solid var(--border);
+      padding: 0.35rem 0.75rem;
+      border-radius: 6px;
+      text-decoration: none;
+      font-size: 0.8rem;
+      transition: background 0.2s;
+    }
+
+    .btn-human:hover {
+      background: var(--bg-card);
+    }
+
+    /* Panel Lateral: Flujo e Iteración con otro equipo */
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .doc-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+    }
+
+    .doc-card h3 {
+      font-size: 1rem;
+      margin-bottom: 0.75rem;
+      color: var(--accent);
+    }
+
+    .flow-steps {
+      list-style: none;
+      font-size: 0.85rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .flow-steps li {
+      padding-left: 1rem;
+      border-left: 2px solid var(--accent);
+    }
+
+    .changelog-item {
+      font-size: 0.83rem;
+      margin-bottom: 0.85rem;
+      padding-bottom: 0.85rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .changelog-item:last-child {
+      margin-bottom: 0;
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+
+    .badge-fix {
+      background: rgba(34, 197, 94, 0.2);
+      color: #86efac;
+      padding: 0.15rem 0.45rem;
+      border-radius: 4px;
+      font-size: 0.72rem;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <div>
+        <h1>World Connector 26 — Asistente IA</h1>
+        <p style="color: var(--text-muted); font-size: 0.9rem;">Maqueta UX navegable y flujo de interacción (Tarea 1)</p>
+      </div>
+      <div class="repo-links">
+        <a href="https://preview--world-connector-26.lovable.app/inicio" target="_blank">App en Lovable ↗</a>
+        <a href="https://github.com/elveromero/world-connector-26" target="_blank">Repositorio GitHub ↗</a>
+      </div>
+    </header>
+
+    <!-- Selectores de estado navegables -->
+    <input type="radio" name="ui-state" id="tab-respuesta" checked>
+    <input type="radio" name="ui-state" id="tab-vacio">
+    <input type="radio" name="ui-state" id="tab-cargando">
+    <input type="radio" name="ui-state" id="tab-error">
+
+    <main class="main-chat">
+      <div class="state-tabs" role="tablist">
+        <label for="tab-vacio">1. Estado Vacío</label>
+        <label for="tab-cargando">2. Estado Cargando</label>
+        <label for="tab-respuesta">3. Estado Respuesta + Fuente</label>
+        <label for="tab-error">4. Estado Error Honesto</label>
+      </div>
+
+      <!-- VISTA 1: ESTADO VACÍO -->
+      <section class="view-panel" id="view-vacio">
+        <div class="limits-banner">
+          <span>⚠️</span>
+          <span><strong>Aviso de límites:</strong> Este asistente solo responde con base en la documentación oficial de World Connector 26. No realiza trámites bancarios ni asesoría legal.</span>
+        </div>
+        <div class="chat-body">
+          <div class="empty-state">
+            <h2>¿En qué puedo ayudarte hoy?</h2>
+            <p style="color: var(--text-muted); font-size: 0.88rem; margin-top: 0.4rem;">Selecciona una consulta rápida o escribe tu pregunta abajo.</p>
+            <div class="suggestions">
+              <div class="suggestion-pill">💡 ¿Cómo conecto mi cuenta al nodo regional?</div>
+              <div class="suggestion-pill">📄 ¿Cuáles son los requisitos de verificación?</div>
+            </div>
+          </div>
+        </div>
+        <div class="chat-footer">
+          <div class="input-mock">
+            <input type="text" placeholder="Escribe tu consulta aquí..." disabled>
+            <button class="btn-send">Enviar</button>
+          </div>
+          <div class="human-handoff">
+            <span>¿Necesitas ayuda personalizada?</span>
+            <a href="#contacto-humano" class="btn-human">👤 Hablar con una persona</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- VISTA 2: ESTADO CARGANDO -->
+      <section class="view-panel" id="view-cargando">
+        <div class="limits-banner">
+          <span>⚠️</span>
+          <span><strong>Aviso de límites:</strong> Este asistente solo responde con base en la documentación oficial de World Connector 26. No realiza trámites bancarios ni asesoría legal.</span>
+        </div>
+        <div class="chat-body">
+          <div class="msg msg-user">
+            ¿Cuáles son los horarios de soporte técnico y tiempos de respuesta?
+          </div>
+          <div class="msg msg-ai loader-box">
+            <div class="dot-pulse"></div>
+            <span>Consultando base de conocimiento de World Connector 26...</span>
+          </div>
+        </div>
+        <div class="chat-footer">
+          <div class="input-mock">
+            <input type="text" placeholder="Esperando respuesta..." disabled>
+            <button class="btn-send" style="opacity: 0.5;">Enviar</button>
+          </div>
+          <div class="human-handoff">
+            <span>¿La respuesta tarda demasiado?</span>
+            <a href="#contacto-humano" class="btn-human">👤 Hablar con una persona</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- VISTA 3: ESTADO RESPUESTA CON FUENTE -->
+      <section class="view-panel" id="view-respuesta">
+        <div class="limits-banner">
+          <span>⚠️</span>
+          <span><strong>Aviso de límites:</strong> Este asistente solo responde con base en la documentación oficial de World Connector 26. No realiza trámites bancarios ni asesoría legal.</span>
+        </div>
+        <div class="chat-body">
+          <div class="msg msg-user">
+            ¿Cuáles son los horarios de soporte técnico y tiempos de respuesta?
+          </div>
+          <div class="msg msg-ai">
+            <p>El soporte técnico opera de <strong>lunes a viernes de 8:00 a.m. a 6:00 p.m. (GMT-5)</strong>. El tiempo promedio de primera respuesta para incidencias estándar es de <strong>2 horas hábiles</strong>.</p>
+            <div class="source-tag">📚 Fuente: Manual Operativo WC-26, Sección 4.2 (Act. 2026)</div>
+          </div>
+        </div>
+        <div class="chat-footer">
+          <div class="input-mock">
+            <input type="text" placeholder="Haz una pregunta de seguimiento...">
+            <button class="btn-send">Enviar</button>
+          </div>
+          <div class="human-handoff">
+            <span>¿La respuesta no resolvió tu caso?</span>
+            <a href="#contacto-humano" class="btn-human">👤 Hablar con una persona</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- VISTA 4: ESTADO ERROR HONESTO -->
+      <section class="view-panel" id="view-error">
+        <div class="limits-banner">
+          <span>⚠️</span>
+          <span><strong>Aviso de límites:</strong> Este asistente solo responde con base en la documentación oficial de World Connector 26. No realiza trámites bancarios ni asesoría legal.</span>
+        </div>
+        <div class="chat-body">
+          <div class="msg msg-user">
+            ¿Pueden aprobar mi reembolso por la factura #9042 hoy mismo?
+          </div>
+          <div class="msg msg-ai msg-error">
+            <p><strong>No tengo acceso a tu facturación ni autorización para aprobar reembolsos.</strong></p>
+            <p style="margin-top: 0.4rem; font-size: 0.85rem;">Para evitar darte información incorrecta, te recomiendo transferir este caso directamente a nuestro equipo de soporte humano con tu número de factura.</p>
+          </div>
+        </div>
+        <div class="chat-footer">
+          <div class="input-mock">
+            <input type="text" placeholder="Escribe otra consulta...">
+            <button class="btn-send">Enviar</button>
+          </div>
+          <div class="human-handoff" style="background: rgba(239,68,68,0.1); padding: 0.4rem 0.6rem; border-radius: 6px;">
+            <span style="color: #fca5a5;">Acción recomendada:</span>
+            <a href="#contacto-humano" class="btn-human" style="border-color: var(--error); color: #fff;">👤 Transferir a un agente ahora</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Columna Lateral: Flujo e Iteración -->
+    <aside class="sidebar">
+      <div class="doc-card">
+        <h3>Flujo de Interacción</h3>
+        <ol class="flow-steps">
+          <li><strong>Inicio (Vacío):</strong> Lectura de límites + prompts sugeridos.</li>
+          <li><strong>Consulta:</strong> Usuario envía pregunta libre o sugerida.</li>
+          <li><strong>Procesamiento (Cargando):</strong> Feedback visual inmediato mientras busca en la base.</li>
+          <li><strong>Resolución:</strong> Entrega respuesta verificada con etiqueta de <em>Fuente</em> o dispara <em>Error Honesto</em>.</li>
+          <li><strong>Escalamiento:</strong> Botón persistente en el footer para derivar a humano.</li>
+        </ol>
+      </div>
+
+      <div class="doc-card">
+        <h3>Corregido tras prueba con otro equipo</h3>
+        <div class="changelog-item">
+          <span class="badge-fix">Mejora 1: Visibilidad de límites</span>
+          <p style="margin-top: 0.3rem; color: var(--text-muted);">El equipo evaluador no vio los límites porque estaban en el pie de página. Se movieron a un <strong>banner fijo superior</strong>.</p>
+        </div>
+        <div class="changelog-item">
+          <span class="badge-fix">Mejora 2: Salida a humano</span>
+          <p style="margin-top: 0.3rem; color: var(--text-muted);">Antes solo aparecía al fallar. Ahora el botón <em>"Hablar con una persona"</em> está disponible en todos los estados.</p>
+        </div>
+        <div class="changelog-item">
+          <span class="badge-fix">Mejora 3: Error honesto vs. alucinación</span>
+          <p style="margin-top: 0.3rem; color: var(--text-muted);">Ante preguntas fuera de alcance (reembolsos), se rediseñó el mensaje para admitir el límite y resaltar el botón de transferencia.</p>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+</body>
+</html>
